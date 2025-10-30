@@ -1,0 +1,1175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garcia Family Medicine - Weight Management Journey</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .card-elegant {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .card-elegant:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Enhanced Icon Components with smoother strokes
+        const Heart = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        );
+
+        const Calendar = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const TrendingDown = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+        );
+
+        const Book = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+        );
+
+        const Users = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        );
+
+        const Plus = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        );
+
+        const X = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        );
+
+        const Check = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        );
+
+        const ChevronRight = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        );
+
+        const Sparkles = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v18m9-9H3m15.364 6.364L5.636 5.636m12.728 0L5.636 18.364"/>
+            </svg>
+        );
+
+        const Award = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+        );
+
+        // Progress Ring Component
+        const ProgressRing = ({ progress, size = 120, strokeWidth = 8, color = "#667eea" }) => {
+            const radius = (size - strokeWidth) / 2;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - (progress / 100) * circumference;
+
+            return (
+                <svg width={size} height={size} className="progress-ring">
+                    <circle
+                        stroke="#e5e7eb"
+                        fill="transparent"
+                        strokeWidth={strokeWidth}
+                        r={radius}
+                        cx={size / 2}
+                        cy={size / 2}
+                    />
+                    <circle
+                        className="progress-ring-circle"
+                        stroke={color}
+                        fill="transparent"
+                        strokeWidth={strokeWidth}
+                        strokeDasharray={`${circumference} ${circumference}`}
+                        strokeDashoffset={offset}
+                        strokeLinecap="round"
+                        r={radius}
+                        cx={size / 2}
+                        cy={size / 2}
+                    />
+                </svg>
+            );
+        };
+
+        // Main App Component
+        const GarciaWeightManagementApp = () => {
+            const [currentView, setCurrentView] = useState('home');
+            const [userData, setUserData] = useState({
+                name: 'Sarah',
+                startDate: '2025-10-01',
+                startWeight: 200,
+                currentWeight: 190,
+                goalWeight: 150,
+                dailyCarbGoal: 75,
+                program: '12-month'
+            });
+
+            const [todayLog, setTodayLog] = useState({
+                date: new Date().toISOString().split('T')[0],
+                meals: {
+                    breakfast: [],
+                    lunch: [],
+                    dinner: [],
+                    snacks: []
+                },
+                water: 0,
+                energy: 5,
+                mood: 5,
+                notes: ''
+            });
+
+            const [appointments, setAppointments] = useState([
+                { id: 1, date: '2025-11-05', time: '9:00 AM', provider: 'Dr. Tess Garcia', type: 'Medical Consultation', week: 1, status: 'upcoming' },
+                { id: 2, date: '2025-11-12', time: '10:00 AM', provider: 'Gigi (Practice Manager)', type: 'Wellness Coaching + B12', week: 2, status: 'upcoming' },
+                { id: 3, date: '2025-11-19', time: '9:00 AM', provider: 'Dr. Tess Garcia', type: 'Progress Review', week: 3, status: 'upcoming' },
+                { id: 4, date: '2025-11-26', time: '10:00 AM', provider: 'Gigi (Practice Manager)', type: 'Wellness Coaching + B12', week: 4, status: 'upcoming' }
+            ]);
+
+            const [progressData, setProgressData] = useState({
+                weights: [
+                    { date: '2025-10-01', weight: 200 },
+                    { date: '2025-10-08', weight: 198 },
+                    { date: '2025-10-15', weight: 195 },
+                    { date: '2025-10-22', weight: 192 },
+                    { date: '2025-10-29', weight: 190 }
+                ],
+                measurements: {
+                    neck: 15,
+                    waist: 40,
+                    hips: 44
+                }
+            });
+
+            const dailyEncouragements = [
+                "Your transformation is a testament to your commitment. Keep shining! ✨",
+                "Each healthy choice is an investment in your future self.",
+                "Progress is found in consistency, not perfection. You're doing beautifully.",
+                "Your body is responding to the care you're giving it. Trust the process.",
+                "Celebrate every victory, no matter how small. They all matter.",
+                "You're not just losing weight—you're gaining wellness, energy, and confidence.",
+                "The scale is one measure. How you feel is the real victory.",
+                "Your dedication inspires us. Keep moving forward with purpose.",
+                "Nourishing your body is an act of self-love. You deserve this care.",
+                "You're creating lasting change, one mindful choice at a time."
+            ];
+
+            const getDailyEncouragement = () => {
+                const day = new Date().getDate();
+                return dailyEncouragements[day % dailyEncouragements.length];
+            };
+
+            const calculateProgress = () => {
+                const totalLoss = userData.startWeight - userData.goalWeight;
+                const currentLoss = userData.startWeight - userData.currentWeight;
+                return Math.round((currentLoss / totalLoss) * 100);
+            };
+
+            const getWeeksInProgram = () => {
+                const start = new Date(userData.startDate);
+                const now = new Date();
+                const diffTime = Math.abs(now - start);
+                const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
+                return diffWeeks;
+            };
+
+            // HOME VIEW
+            const HomeView = () => {
+                const progress = calculateProgress();
+                const weeksIn = getWeeksInProgram();
+                const weightLost = userData.startWeight - userData.currentWeight;
+                const remainingWeight = userData.currentWeight - userData.goalWeight;
+
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        {/* Welcome Card */}
+                        <div className="card-elegant p-6 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full -mr-16 -mt-16 opacity-50"></div>
+                            <div className="relative z-10">
+                                <h2 className="text-2xl font-display font-bold text-gray-800 mb-2">
+                                    Welcome back, {userData.name}! 👋
+                                </h2>
+                                <p className="text-gray-600 text-sm leading-relaxed">
+                                    {getDailyEncouragement()}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Progress Overview */}
+                        <div className="card-elegant p-6">
+                            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <Award size={20} className="text-purple-600" />
+                                Your Journey
+                            </h3>
+                            <div className="flex items-center justify-center mb-6">
+                                <div className="relative">
+                                    <ProgressRing progress={progress} size={140} strokeWidth={10} />
+                                    <div className="absolute inset-0 flex items-center justify-center flex-col">
+                                        <span className="text-3xl font-bold gradient-text">{progress}%</span>
+                                        <span className="text-xs text-gray-500">Complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-3 gap-3">
+                                <div className="stat-card rounded-xl p-3 text-center">
+                                    <div className="text-2xl font-bold text-purple-600">{weightLost}</div>
+                                    <div className="text-xs text-gray-600 mt-1">lbs Lost</div>
+                                </div>
+                                <div className="stat-card rounded-xl p-3 text-center">
+                                    <div className="text-2xl font-bold text-blue-600">{remainingWeight}</div>
+                                    <div className="text-xs text-gray-600 mt-1">lbs to Goal</div>
+                                </div>
+                                <div className="stat-card rounded-xl p-3 text-center">
+                                    <div className="text-2xl font-bold text-indigo-600">{weeksIn}</div>
+                                    <div className="text-xs text-gray-600 mt-1">Weeks In</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Current Weight Card */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="card-elegant p-4">
+                                <div className="text-xs text-gray-500 mb-1">Current Weight</div>
+                                <div className="text-2xl font-bold gradient-text">{userData.currentWeight}</div>
+                                <div className="text-xs text-gray-600">lbs</div>
+                            </div>
+                            <div className="card-elegant p-4">
+                                <div className="text-xs text-gray-500 mb-1">Goal Weight</div>
+                                <div className="text-2xl font-bold gradient-text">{userData.goalWeight}</div>
+                                <div className="text-xs text-gray-600">lbs</div>
+                            </div>
+                        </div>
+
+                        {/* Today's Carbs Tracker */}
+                        <div className="card-elegant p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-lg font-semibold text-gray-800">Today's Carbs</h3>
+                                <Sparkles size={20} className="text-amber-500" />
+                            </div>
+                            <div className="mb-3">
+                                <div className="flex justify-between text-sm mb-2">
+                                    <span className="text-gray-600">0g consumed</span>
+                                    <span className="font-medium text-purple-600">Goal: {userData.dailyCarbGoal}g</span>
+                                </div>
+                                <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                    <div className="h-full bg-gradient-to-r from-purple-500 to-blue-500 rounded-full transition-all duration-500" style={{width: '0%'}}></div>
+                                </div>
+                            </div>
+                            <p className="text-xs text-gray-500 text-center">Log your meals to track carb intake</p>
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <button 
+                                onClick={() => setCurrentView('food-diary')}
+                                className="card-elegant p-4 text-left hover:shadow-lg transition-all duration-300"
+                            >
+                                <Book size={24} className="text-purple-600 mb-2" />
+                                <div className="font-medium text-gray-800">Log Meal</div>
+                                <div className="text-xs text-gray-500 mt-1">Track your food</div>
+                            </button>
+                            <button 
+                                onClick={() => setCurrentView('progress')}
+                                className="card-elegant p-4 text-left hover:shadow-lg transition-all duration-300"
+                            >
+                                <TrendingDown size={24} className="text-blue-600 mb-2" />
+                                <div className="font-medium text-gray-800">View Progress</div>
+                                <div className="text-xs text-gray-500 mt-1">See your results</div>
+                            </button>
+                        </div>
+
+                        {/* Next Appointment */}
+                        {appointments[0] && (
+                            <div className="card-elegant p-5 bg-gradient-to-br from-indigo-50 to-purple-50 border border-purple-100">
+                                <div className="flex items-start gap-3">
+                                    <div className="bg-purple-600 text-white rounded-lg p-2">
+                                        <Calendar size={20} />
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="text-xs text-purple-600 font-medium mb-1">Next Appointment</div>
+                                        <div className="font-semibold text-gray-800">{appointments[0].type}</div>
+                                        <div className="text-sm text-gray-600 mt-1">{appointments[0].provider}</div>
+                                        <div className="text-sm text-gray-600">
+                                            {new Date(appointments[0].date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} at {appointments[0].time}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Support Card */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+                            <div className="flex items-start gap-3">
+                                <Heart size={24} className="text-blue-600 flex-shrink-0 mt-1" />
+                                <div>
+                                    <h4 className="font-semibold text-gray-800 mb-2">We're Here for You</h4>
+                                    <p className="text-sm text-gray-600 leading-relaxed mb-3">
+                                        Garcia Family Medicine provides personalized support every step of your journey. Questions? We're just a call away.
+                                    </p>
+                                    <div className="space-y-1 text-sm">
+                                        <div className="text-blue-700">📞 (816) 427-5320</div>
+                                        <div className="text-blue-700">📧 admin@garciafamilymedicine.care</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // FOOD DIARY VIEW
+            const FoodDiaryView = () => {
+                const [selectedMeal, setSelectedMeal] = useState('');
+                const [newFood, setNewFood] = useState({ name: '', carbs: '' });
+
+                const addFood = () => {
+                    if (newFood.name && newFood.carbs && selectedMeal) {
+                        setTodayLog(prev => ({
+                            ...prev,
+                            meals: {
+                                ...prev.meals,
+                                [selectedMeal]: [...prev.meals[selectedMeal], { ...newFood, carbs: parseFloat(newFood.carbs) }]
+                            }
+                        }));
+                        setNewFood({ name: '', carbs: '' });
+                        setSelectedMeal('');
+                    }
+                };
+
+                const getTotalCarbs = () => {
+                    let total = 0;
+                    Object.values(todayLog.meals).forEach(meal => {
+                        meal.forEach(food => total += food.carbs);
+                    });
+                    return total;
+                };
+
+                const mealTypes = [
+                    { id: 'breakfast', name: 'Breakfast', emoji: '🌅' },
+                    { id: 'lunch', name: 'Lunch', emoji: '☀️' },
+                    { id: 'dinner', name: 'Dinner', emoji: '🌙' },
+                    { id: 'snacks', name: 'Snacks', emoji: '🍎' }
+                ];
+
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        <h2 className="text-2xl font-display font-bold text-gray-800">Food Diary</h2>
+
+                        {/* Daily Summary */}
+                        <div className="card-elegant p-6">
+                            <div className="text-center mb-4">
+                                <div className="text-4xl font-bold gradient-text mb-1">{getTotalCarbs()}g</div>
+                                <div className="text-sm text-gray-600">of {userData.dailyCarbGoal}g daily goal</div>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                                <div 
+                                    className={`h-full rounded-full transition-all duration-500 ${
+                                        getTotalCarbs() > userData.dailyCarbGoal 
+                                            ? 'bg-gradient-to-r from-red-400 to-red-500' 
+                                            : 'bg-gradient-to-r from-green-400 to-emerald-500'
+                                    }`}
+                                    style={{width: `${Math.min((getTotalCarbs() / userData.dailyCarbGoal) * 100, 100)}%`}}
+                                ></div>
+                            </div>
+                            {getTotalCarbs() > userData.dailyCarbGoal && (
+                                <p className="text-xs text-red-600 text-center mt-2">Over daily goal</p>
+                            )}
+                        </div>
+
+                        {/* Add Food Form */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">Log Your Food</h3>
+                            <div className="space-y-3">
+                                <div className="grid grid-cols-4 gap-2">
+                                    {mealTypes.map(meal => (
+                                        <button
+                                            key={meal.id}
+                                            onClick={() => setSelectedMeal(meal.id)}
+                                            className={`p-3 rounded-xl text-center transition-all ${
+                                                selectedMeal === meal.id
+                                                    ? 'bg-gradient-to-br from-purple-500 to-blue-500 text-white shadow-lg scale-105'
+                                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                            }`}
+                                        >
+                                            <div className="text-2xl mb-1">{meal.emoji}</div>
+                                            <div className="text-xs font-medium">{meal.name}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                                <input
+                                    type="text"
+                                    placeholder="Food name"
+                                    value={newFood.name}
+                                    onChange={(e) => setNewFood({...newFood, name: e.target.value})}
+                                    className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
+                                />
+                                <input
+                                    type="number"
+                                    placeholder="Carbs (g)"
+                                    value={newFood.carbs}
+                                    onChange={(e) => setNewFood({...newFood, carbs: e.target.value})}
+                                    className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
+                                />
+                                <button
+                                    onClick={addFood}
+                                    disabled={!selectedMeal || !newFood.name || !newFood.carbs}
+                                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                >
+                                    <Plus size={20} />
+                                    Add Food
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Meals List */}
+                        {mealTypes.map(mealType => (
+                            todayLog.meals[mealType.id].length > 0 && (
+                                <div key={mealType.id} className="card-elegant p-5">
+                                    <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                        <span className="text-2xl">{mealType.emoji}</span>
+                                        {mealType.name}
+                                    </h3>
+                                    <div className="space-y-2">
+                                        {todayLog.meals[mealType.id].map((food, index) => (
+                                            <div key={index} className="flex justify-between items-center p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                                <span className="text-gray-700">{food.name}</span>
+                                                <span className="font-semibold text-purple-600">{food.carbs}g</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-3 pt-3 border-t border-gray-200 text-right">
+                                        <span className="text-sm text-gray-600">Meal Total: </span>
+                                        <span className="font-bold text-purple-600">
+                                            {todayLog.meals[mealType.id].reduce((sum, food) => sum + food.carbs, 0)}g
+                                        </span>
+                                    </div>
+                                </div>
+                            )
+                        ))}
+
+                        {/* Water & Wellness */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">Daily Wellness</h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-sm text-gray-600">💧 Water Intake</span>
+                                        <span className="font-medium text-blue-600">{todayLog.water} / 8 glasses</span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        {[...Array(8)].map((_, i) => (
+                                            <button
+                                                key={i}
+                                                onClick={() => setTodayLog({...todayLog, water: i + 1})}
+                                                className={`flex-1 h-8 rounded-lg transition-all ${
+                                                    i < todayLog.water
+                                                        ? 'bg-gradient-to-t from-blue-400 to-blue-500 shadow'
+                                                        : 'bg-gray-200 hover:bg-gray-300'
+                                                }`}
+                                            ></button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-sm text-gray-600">⚡ Energy Level</span>
+                                        <span className="font-medium text-amber-600">{todayLog.energy} / 10</span>
+                                    </div>
+                                    <input
+                                        type="range"
+                                        min="1"
+                                        max="10"
+                                        value={todayLog.energy}
+                                        onChange={(e) => setTodayLog({...todayLog, energy: parseInt(e.target.value)})}
+                                        className="w-full"
+                                    />
+                                </div>
+
+                                <div>
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-sm text-gray-600">😊 Mood</span>
+                                        <span className="font-medium text-pink-600">{todayLog.mood} / 10</span>
+                                    </div>
+                                    <input
+                                        type="range"
+                                        min="1"
+                                        max="10"
+                                        value={todayLog.mood}
+                                        onChange={(e) => setTodayLog({...todayLog, mood: parseInt(e.target.value)})}
+                                        className="w-full"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Daily Notes */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-3">Daily Reflection</h3>
+                            <textarea
+                                value={todayLog.notes}
+                                onChange={(e) => setTodayLog({...todayLog, notes: e.target.value})}
+                                placeholder="How are you feeling today? Any wins or challenges to note?"
+                                className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition resize-none"
+                                rows="4"
+                            ></textarea>
+                        </div>
+                    </div>
+                );
+            };
+
+            // PROGRESS VIEW
+            const ProgressView = () => {
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        <h2 className="text-2xl font-display font-bold text-gray-800">Your Progress</h2>
+
+                        {/* Weight Loss Chart */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">Weight Trajectory</h3>
+                            <div className="relative h-48 flex items-end justify-between gap-2">
+                                {progressData.weights.map((entry, index) => {
+                                    const maxWeight = Math.max(...progressData.weights.map(w => w.weight));
+                                    const minWeight = Math.min(...progressData.weights.map(w => w.weight));
+                                    const range = maxWeight - minWeight;
+                                    const height = range > 0 ? ((entry.weight - minWeight) / range) * 100 : 50;
+                                    
+                                    return (
+                                        <div key={index} className="flex-1 flex flex-col items-center gap-2">
+                                            <div className="text-xs font-medium text-purple-600">{entry.weight}</div>
+                                            <div 
+                                                className="w-full bg-gradient-to-t from-purple-500 to-blue-500 rounded-t-lg transition-all duration-500 hover:shadow-lg"
+                                                style={{height: `${height + 20}%`}}
+                                            ></div>
+                                            <div className="text-xs text-gray-500">
+                                                {new Date(entry.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Milestones */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <Award size={20} className="text-amber-500" />
+                                Achievements Unlocked
+                            </h3>
+                            <div className="space-y-3">
+                                {[
+                                    { milestone: 'First 5 lbs Lost', achieved: true, icon: '🎯' },
+                                    { milestone: 'First 10 lbs Lost', achieved: true, icon: '⭐' },
+                                    { milestone: 'One Month Consistent', achieved: true, icon: '📅' },
+                                    { milestone: 'Halfway to Goal', achieved: false, icon: '🏆' },
+                                    { milestone: 'Goal Weight Reached', achieved: false, icon: '👑' }
+                                ].map((item, index) => (
+                                    <div key={index} className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
+                                        item.achieved 
+                                            ? 'bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200' 
+                                            : 'bg-gray-100'
+                                    }`}>
+                                        <span className="text-2xl">{item.icon}</span>
+                                        <span className={`flex-1 font-medium ${item.achieved ? 'text-amber-900' : 'text-gray-500'}`}>
+                                            {item.milestone}
+                                        </span>
+                                        {item.achieved && <Check size={20} className="text-amber-600" />}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Body Measurements */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">Current Measurements</h3>
+                            <div className="grid grid-cols-3 gap-3">
+                                <div className="stat-card rounded-xl p-4 text-center">
+                                    <div className="text-2xl font-bold text-purple-600">{progressData.measurements.neck}"</div>
+                                    <div className="text-xs text-gray-600 mt-1">Neck</div>
+                                </div>
+                                <div className="stat-card rounded-xl p-4 text-center">
+                                    <div className="text-2xl font-bold text-blue-600">{progressData.measurements.waist}"</div>
+                                    <div className="text-xs text-gray-600 mt-1">Waist</div>
+                                </div>
+                                <div className="stat-card rounded-xl p-4 text-center">
+                                    <div className="text-2xl font-bold text-indigo-600">{progressData.measurements.hips}"</div>
+                                    <div className="text-xs text-gray-600 mt-1">Hips</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Health Benefits */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+                            <h3 className="font-semibold text-gray-800 mb-3">Health Improvements</h3>
+                            <p className="text-sm text-gray-700 mb-4">By losing {userData.startWeight - userData.currentWeight} lbs, you're likely experiencing:</p>
+                            <div className="space-y-2 text-sm">
+                                <div className="flex items-start gap-2">
+                                    <Check size={16} className="text-green-600 flex-shrink-0 mt-0.5" />
+                                    <span className="text-gray-700">Reduced strain on joints and improved mobility</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <Check size={16} className="text-green-600 flex-shrink-0 mt-0.5" />
+                                    <span className="text-gray-700">Better blood sugar regulation</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <Check size={16} className="text-green-600 flex-shrink-0 mt-0.5" />
+                                    <span className="text-gray-700">Improved cardiovascular health</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <Check size={16} className="text-green-600 flex-shrink-0 mt-0.5" />
+                                    <span className="text-gray-700">Enhanced energy and sleep quality</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // APPOINTMENTS VIEW
+            const AppointmentsView = () => {
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        <h2 className="text-2xl font-display font-bold text-gray-800">Appointments</h2>
+
+                        {/* Schedule Overview */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200">
+                            <h3 className="font-semibold text-gray-800 mb-2">Your Care Schedule</h3>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                Your 12-month program includes alternating medical consultations with Dr. Tess Garcia 
+                                and wellness coaching sessions with Gigi, plus B12 injections to support your metabolism and energy levels.
+                            </p>
+                        </div>
+
+                        {/* Upcoming Appointments */}
+                        <div className="space-y-3">
+                            {appointments.map(apt => (
+                                <div key={apt.id} className="card-elegant p-5 hover:shadow-lg transition-all">
+                                    <div className="flex gap-4">
+                                        <div className="bg-gradient-to-br from-purple-600 to-blue-600 text-white rounded-xl p-3 flex flex-col items-center justify-center w-16 h-16 flex-shrink-0">
+                                            <div className="text-xs font-medium">{new Date(apt.date).toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</div>
+                                            <div className="text-2xl font-bold">{new Date(apt.date).getDate()}</div>
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="flex items-start justify-between mb-2">
+                                                <div>
+                                                    <h4 className="font-semibold text-gray-800">{apt.type}</h4>
+                                                    <p className="text-sm text-gray-600">{apt.provider}</p>
+                                                </div>
+                                                <div className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full font-medium">
+                                                    Week {apt.week}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-4 text-sm text-gray-600">
+                                                <span>🕐 {apt.time}</span>
+                                                <span>📍 Garcia Family Medicine</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* What to Expect */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">What to Expect</h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <h4 className="text-sm font-medium text-purple-600 mb-1">Medical Consultations</h4>
+                                    <p className="text-sm text-gray-600">
+                                        Comprehensive health assessments, medication adjustments, and personalized medical guidance from Dr. Garcia.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h4 className="text-sm font-medium text-blue-600 mb-1">Wellness Coaching</h4>
+                                    <p className="text-sm text-gray-600">
+                                        Motivational support, meal planning assistance, B12 injections, and progress check-ins with Gigi.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Preparation Tips */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
+                            <h3 className="font-semibold text-gray-800 mb-3">Before Your Visit</h3>
+                            <ul className="space-y-2 text-sm text-gray-700">
+                                <li className="flex items-start gap-2">
+                                    <span className="text-amber-600">•</span>
+                                    <span>Complete your food diary entries for the week</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-amber-600">•</span>
+                                    <span>Write down any questions or concerns</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-amber-600">•</span>
+                                    <span>Track your weight the morning of your appointment</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-amber-600">•</span>
+                                    <span>Bring a list of any medications or supplements</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Contact for Scheduling */}
+                        <div className="card-elegant p-5 text-center">
+                            <p className="text-sm text-gray-600 mb-3">Need to reschedule or have questions?</p>
+                            <a href="tel:8164275320" className="inline-block bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:shadow-lg transition-all">
+                                Call (816) 427-5320
+                            </a>
+                        </div>
+                    </div>
+                );
+            };
+
+            // RECIPES VIEW
+            const RecipesView = () => {
+                const recipes = [
+                    {
+                        name: 'Mediterranean Egg Breakfast',
+                        carbs: 6,
+                        category: 'Breakfast',
+                        emoji: '🍳',
+                        ingredients: ['3 eggs', 'Spinach', 'Feta cheese', 'Olive oil', 'Cherry tomatoes']
+                    },
+                    {
+                        name: 'Grilled Chicken Caesar Salad',
+                        carbs: 8,
+                        category: 'Lunch',
+                        emoji: '🥗',
+                        ingredients: ['Grilled chicken breast', 'Romaine lettuce', 'Parmesan', 'Caesar dressing', 'Bacon bits']
+                    },
+                    {
+                        name: 'Zucchini Noodle Bolognese',
+                        carbs: 12,
+                        category: 'Dinner',
+                        emoji: '🍝',
+                        ingredients: ['Ground beef', 'Zucchini noodles', 'Tomato sauce (no sugar)', 'Garlic', 'Italian herbs']
+                    },
+                    {
+                        name: 'Cauliflower Fried Rice',
+                        carbs: 10,
+                        category: 'Dinner',
+                        emoji: '🍛',
+                        ingredients: ['Cauliflower rice', 'Chicken or shrimp', 'Vegetables', 'Soy sauce', 'Eggs']
+                    },
+                    {
+                        name: 'Cheese & Veggie Snack Plate',
+                        carbs: 5,
+                        category: 'Snack',
+                        emoji: '🧀',
+                        ingredients: ['Cheese cubes', 'Bell peppers', 'Cucumbers', 'Olives', 'Cherry tomatoes']
+                    },
+                    {
+                        name: 'Avocado Tuna Boats',
+                        carbs: 4,
+                        category: 'Lunch',
+                        emoji: '🥑',
+                        ingredients: ['Avocado halves', 'Tuna', 'Mayo', 'Lemon juice', 'Celery']
+                    }
+                ];
+
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        <h2 className="text-2xl font-display font-bold text-gray-800">Low-Carb Recipes</h2>
+
+                        {/* Recipe Cards */}
+                        <div className="space-y-3">
+                            {recipes.map((recipe, index) => (
+                                <div key={index} className="card-elegant p-5 hover:shadow-lg transition-all">
+                                    <div className="flex items-start gap-4">
+                                        <div className="text-4xl">{recipe.emoji}</div>
+                                        <div className="flex-1">
+                                            <div className="flex items-start justify-between mb-2">
+                                                <h3 className="font-semibold text-gray-800">{recipe.name}</h3>
+                                                <div className="bg-gradient-to-r from-purple-100 to-blue-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap">
+                                                    {recipe.carbs}g carbs
+                                                </div>
+                                            </div>
+                                            <div className="text-xs text-purple-600 font-medium mb-3">{recipe.category}</div>
+                                            <div>
+                                                <p className="text-xs font-medium text-gray-700 mb-2">Key Ingredients:</p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {recipe.ingredients.map((ing, i) => (
+                                                        <span key={i} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-lg">
+                                                            {ing}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Cooking Tips */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200">
+                            <h3 className="font-semibold text-gray-800 mb-3">Cooking Success Tips</h3>
+                            <ul className="space-y-2 text-sm text-gray-700">
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600">✓</span>
+                                    <span>Prep ingredients in advance for easier weekday meals</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600">✓</span>
+                                    <span>Use herbs and spices generously for flavor without carbs</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600">✓</span>
+                                    <span>Keep protein portions palm-sized for optimal nutrition</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <span className="text-blue-600">✓</span>
+                                    <span>Fill half your plate with non-starchy vegetables</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                );
+            };
+
+            // RESOURCES VIEW
+            const ResourcesView = () => {
+                return (
+                    <div className="p-6 space-y-6 fade-in">
+                        <h2 className="text-2xl font-display font-bold text-gray-800">Resources & Education</h2>
+
+                        {/* Foods to Embrace */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <span className="text-xl">✨</span>
+                                Foods to Embrace
+                            </h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <p className="text-sm font-semibold text-purple-600 mb-2">Premium Proteins (0-2g carbs)</p>
+                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                        Grass-fed beef, wild-caught fish, organic chicken, pasture-raised eggs, turkey, pork, and quality seafood
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-green-600 mb-2">Healthy Fats (0g carbs)</p>
+                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                        Extra virgin olive oil, avocados, coconut oil, grass-fed butter, nuts (almonds, walnuts), seeds (chia, flax)
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-emerald-600 mb-2">Nutrient-Dense Vegetables (2-5g carbs/cup)</p>
+                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                        Leafy greens, broccoli, cauliflower, Brussels sprouts, zucchini, bell peppers, asparagus, mushrooms, cucumber
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Foods to Minimize */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-red-50 to-orange-50 border border-red-200">
+                            <h3 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <span className="text-xl">⚠️</span>
+                                Foods to Minimize
+                            </h3>
+                            <div className="space-y-2 text-sm text-gray-700">
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-600">•</span>
+                                    <span><strong>Grains & Starches:</strong> Bread, pasta, rice, cereals, crackers</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-600">•</span>
+                                    <span><strong>Starchy Vegetables:</strong> Potatoes, corn, peas, parsnips</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-600">•</span>
+                                    <span><strong>Sugars:</strong> Candy, cookies, cakes, ice cream, sweetened yogurt</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-600">•</span>
+                                    <span><strong>Sweet Beverages:</strong> Soda, fruit juice, sweetened coffee drinks</span>
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-600">•</span>
+                                    <span><strong>Most Fruits:</strong> Limit to small portions of berries only</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Net Carbs Calculator */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-3">Understanding Net Carbs</h3>
+                            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-4 mb-3 border border-purple-200">
+                                <p className="text-sm font-mono text-gray-800 leading-relaxed">
+                                    <span className="text-gray-600">Total Carbohydrates:</span> <span className="font-bold">20g</span><br />
+                                    <span className="text-gray-600">- Dietary Fiber:</span> <span className="font-bold">8g</span><br />
+                                    <span className="border-t border-purple-300 block my-2"></span>
+                                    <span className="font-bold text-purple-600 text-base">= NET CARBS: 12g</span>
+                                </p>
+                            </div>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                Fiber doesn't raise blood sugar, so we subtract it from total carbohydrates. Focus on net carbs to stay within your {userData.dailyCarbGoal}g daily goal.
+                            </p>
+                        </div>
+
+                        {/* Hydration Guide */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200">
+                            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                <span className="text-xl">💧</span>
+                                Hydration Guidelines
+                            </h3>
+                            <div className="space-y-3 text-sm text-gray-700">
+                                <div>
+                                    <p className="font-semibold text-blue-600 mb-1">Minimum Daily Goal</p>
+                                    <p>At least 8 glasses (64 oz) of pure water</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold text-blue-600 mb-1">Personalized Formula</p>
+                                    <p>Drink ½ your body weight in ounces</p>
+                                    <p className="text-xs text-gray-600 mt-1">Example: 200 lbs ÷ 2 = 100 oz (about 12 glasses)</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold text-blue-600 mb-1">Hydration Benefits</p>
+                                    <p>Supports metabolism, reduces hunger, improves energy, aids digestion, and enhances skin health</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Success Strategies */}
+                        <div className="card-elegant p-5">
+                            <h3 className="font-semibold text-gray-800 mb-4">Keys to Long-Term Success</h3>
+                            <div className="space-y-3">
+                                {[
+                                    { icon: '🎯', text: 'Plan your meals ahead to avoid impulsive choices' },
+                                    { icon: '📝', text: 'Log everything you eat to maintain accountability' },
+                                    { icon: '💪', text: 'Move your body daily - even a 15-minute walk counts' },
+                                    { icon: '😴', text: 'Prioritize 7-9 hours of quality sleep each night' },
+                                    { icon: '🧘', text: 'Manage stress through meditation, prayer, or relaxation' },
+                                    { icon: '👥', text: 'Build a support system of family, friends, and your care team' }
+                                ].map((item, index) => (
+                                    <div key={index} className="flex items-start gap-3 p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                        <span className="text-xl">{item.icon}</span>
+                                        <span className="text-sm text-gray-700 flex-1">{item.text}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Contact Card */}
+                        <div className="card-elegant p-6 bg-gradient-to-br from-purple-600 to-blue-600 text-white">
+                            <h3 className="font-semibold mb-3 flex items-center gap-2">
+                                <Heart size={20} />
+                                Questions? We're Here to Help
+                            </h3>
+                            <p className="text-sm mb-4 text-purple-100 leading-relaxed">
+                                Garcia Family Medicine is committed to your success. Reach out anytime with questions, concerns, or to schedule an appointment.
+                            </p>
+                            <div className="space-y-2 text-sm">
+                                <div className="flex items-center gap-2">
+                                    <span>📞</span>
+                                    <a href="tel:8164275320" className="hover:underline">(816) 427-5320</a>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span>📧</span>
+                                    <a href="mailto:admin@garciafamilymedicine.care" className="hover:underline">admin@garciafamilymedicine.care</a>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span>🌐</span>
+                                    <a href="https://www.garciafamilymedicine.care" target="_blank" rel="noopener noreferrer" className="hover:underline">www.garciafamilymedicine.care</a>
+                                </div>
+                                <div className="mt-3 pt-3 border-t border-purple-400 text-xs text-purple-100">
+                                    <p>Tuesday - Friday: 9:00 AM - 5:00 PM</p>
+                                    <p>Evening & Weekend appointments available</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Faith-Based Message */}
+                        <div className="card-elegant p-5 bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 text-center">
+                            <p className="text-sm text-gray-700 italic">
+                                "Treating the whole patient: Spirit, Body, and Soul"
+                            </p>
+                            <p className="text-xs text-gray-600 mt-2">
+                                Your wellness journey is supported by faith-based, holistic care
+                            </p>
+                        </div>
+                    </div>
+                );
+            };
+
+            // NAVIGATION
+            const navigationItems = [
+                { id: 'home', label: 'Home', icon: Heart },
+                { id: 'food-diary', label: 'Diary', icon: Book },
+                { id: 'progress', label: 'Progress', icon: TrendingDown },
+                { id: 'appointments', label: 'Visits', icon: Calendar },
+                { id: 'recipes', label: 'Recipes', icon: Sparkles },
+                { id: 'resources', label: 'Learn', icon: Users }
+            ];
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen glass-effect">
+                    {/* Header */}
+                    <div className="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 text-white p-6 shadow-2xl relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+                        <div className="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
+                        <div className="relative z-10">
+                            <h1 className="text-2xl font-display font-bold mb-1">Garcia Family Medicine</h1>
+                            <p className="text-sm text-purple-100">Weight Management Journey</p>
+                        </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="pb-24 bg-gradient-to-b from-gray-50 to-white">
+                        {currentView === 'home' && <HomeView />}
+                        {currentView === 'food-diary' && <FoodDiaryView />}
+                        {currentView === 'progress' && <ProgressView />}
+                        {currentView === 'appointments' && <AppointmentsView />}
+                        {currentView === 'recipes' && <RecipesView />}
+                        {currentView === 'resources' && <ResourcesView />}
+                    </div>
+
+                    {/* Bottom Navigation */}
+                    <div className="fixed bottom-0 left-0 right-0 glass-effect border-t border-gray-200 shadow-2xl">
+                        <div className="max-w-md mx-auto flex justify-around p-2">
+                            {navigationItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => setCurrentView(item.id)}
+                                    className={`flex flex-col items-center p-2 rounded-xl transition-all duration-300 ${
+                                        currentView === item.id
+                                            ? 'text-purple-600 bg-gradient-to-br from-purple-50 to-blue-50 shadow-md scale-105'
+                                            : 'text-gray-600 hover:bg-gray-100 hover:text-purple-600'
+                                    }`}
+                                >
+                                    <item.icon size={20} />
+                                    <span className="text-xs mt-1 font-medium">{item.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<GarciaWeightManagementApp />);
+    </script>
+</body>
+</html>
